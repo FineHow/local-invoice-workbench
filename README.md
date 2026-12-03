@@ -1,34 +1,54 @@
 # 票据识别工作台
 
-适用于 Windows 和 Apple 芯片 Mac 的桌面票据识别软件。
+批量识别发票图片、PDF 和压缩包，对照原票核对后导出 Excel 台账。支持本地离线 OCR 和云端识别，适用于 Windows 和 Apple 芯片 Mac。
 
-**票据识别工作台源码公开，个人使用永久免费。** 工作台自有部分如需商用，须事先取得像素无限工作室授权。第三方组件适用各自的许可。TextIn 额度和自建服务器费用按对应服务方规则结算。
+**源码公开，个人使用永久免费。**
 
-[项目 GitHub · local-invoice-workbench](https://github.com/FineHow/local-invoice-workbench)
+[功能截图](#功能截图) · [快速开始](#快速开始) · [数据保存位置](#数据位置与边界) · [开发与构建](#开发与构建)
 
-源码提交范围、机密保护和首次推送步骤见 [仓库提交说明](REPOSITORY.md)。
+## 功能
 
-## 直接使用
+### 批量识别与发票台账
 
-使用 Windows 便携包时，解压后双击 `SmartInvoiceWorkbench.exe`。从源码运行时，先按下方步骤准备环境，再双击根目录的 `启动工作台.cmd`。
+拖入图片、PDF、ZIP 或 RAR，批量提取发票号码、日期、购销方和金额。台账支持搜索、筛选和按金额排序，列表左侧显示二次核对状态。
 
-复制 Windows 版给其他电脑时，必须复制整个 `SmartInvoiceWorkbench` 文件夹。目录中包含 Python 运行库、已构建的前端、UmiOCR 2.1.5、中文模型及 UnRAR 7.23，运行时无需安装 Node、Python、npm、WinRAR 或联网下载模型。适用于 Windows 10/11 64 位；桌面窗口使用 Microsoft Edge WebView2，缺少 WebView2 时回退到默认浏览器。
+![工作台的批量导入入口、发票台账和二次核对状态](docs/screenshots/batch-ledger.png)
 
-Apple 芯片便携包解压后包含 `.app`，内置 ARM64 运行库、RapidOCR 和模型，要求 macOS 13 或更新版本。当前已完成结构和依赖校验，实际 Mac 原生启动仍待验证，软件包目前未签名和公证。详细步骤与配置建议见 [电脑配置与 Mac 使用说明](电脑配置与Mac说明.md)。
+### 对照原票逐张校对
 
-页面顶部依次提供“本地模式”和“云端模式”，选中的按钮显示当前模式。点击“设置”即可管理识别服务并查看电脑配置，云端服务器地址、App ID 和密钥在“云端服务”中填写。
+左侧查看原票，右侧编辑字段和商品明细。点击右侧字段可定位票面区域，确认后自动进入下一张。
 
-配置建议：离线使用 64 位四核 CPU、至少 8GB 内存（批量推荐 16GB），Mac 使用 M1 或更新芯片；云端建议至少 4GB、8GB 更流畅。两种模式都无需独立显卡，建议留出至少 3GB 磁盘。这是使用建议，不是对所有文档的最低配置保证。
+![逐张校对窗口，左侧是原票预览，右侧是可编辑的识别结果](docs/screenshots/invoice-review.png)
 
-首次默认进入本地离线模式。点击“识别设置”可检查本地连接，未启动的 UmiOCR 会在独立运行环境中自动在后台启动。使用 `127.0.0.1:1224` 的本机回环通信，不经过外网；不自动切换云端，也不在线下载模型。随包引擎自动配置仅本地 HTTP 服务；自行指定的外部 UmiOCR 需自行启用 HTTP 服务。退出工作台后，UmiOCR 可能留在系统托盘供再次使用。
+### 按需导出 Excel
 
-### 换电脑使用（Windows 便携修复版）
+导出全部或勾选的记录，并选择需要的列。Excel 包含「发票台账」和「商品明细」两个工作表，发票号码与税号保留为文本。也支持 CSV、JSON 和复制到剪贴板。
 
-完整解压、复制 `SmartInvoiceWorkbench` 文件夹，再双击其中的 `SmartInvoiceWorkbench.exe`。新电脑不需要事先安装 UmiOCR、Python 或 Node。请保留同级的 `_internal` 和 `runtime` 文件夹，不要只复制 EXE，也不要在压缩包内直接运行。
+![导出选项窗口，可选择列字段和 Excel、CSV、JSON 等导出方式](docs/screenshots/export-options.png)
 
-本地识别设置的 UmiOCR 路径留空即可；原电脑路径失效时会自动查找随包引擎。软件先保存配置，再检查引擎，保存成功会立即提示；引擎检查最多约 40 秒，检查期间可以关闭设置窗口。引擎退出、端口被占用、文件缺失时会显示具体错误，日志位于数据目录的 `workbench.log` 和 `umi-startup.log`。
+## 快速开始
 
-修复版隔离工作台与 UmiOCR 的 DLL/Python 环境，避免打包程序的运行库干扰 UmiOCR；发布时重新生成引擎配置，不携带开发电脑的进程号或显卡渲染设置。若连数据目录也迁移，旧电脑加密的云端密钥需在新电脑重新填写，此情况不会阻止本地识别或本地配置保存。
+
+| 平台                                  | 启动方式                                                                                                                                |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Windows 10/11（64 位）                | 完整解压便携包，双击`SmartInvoiceWorkbench.exe`。换电脑时复制整个 `SmartInvoiceWorkbench` 文件夹，保留同级的 `_internal` 和 `runtime`。 |
+| Apple 芯片 Mac（macOS 13 或更新版本） | 解压并打开`.app`。包内含 ARM64 运行库、RapidOCR 和模型。已完成包结构与依赖校验，原生 Mac 启动仍待验证。软件包目前未签名和公证。         |
+| Windows 从源码运行                    | 按「开发与构建」准备环境后，双击项目根目录的`启动工作台.cmd`。                                                                          |
+
+Windows 便携包内置 Python 运行库、前端、UmiOCR 2.1.5、中文模型和 UnRAR 7.23。桌面窗口使用 Microsoft Edge WebView2，缺少 WebView2 时会用默认浏览器打开。硬件配置和 Mac 启动步骤见 [电脑配置与 Mac 使用说明](电脑配置与Mac说明.md)。
+
+首次默认进入本地离线模式。在「设置 → 本地识别」可以检查连接。随包 UmiOCR 会按需在后台启动，工作台通过 `127.0.0.1:1224` 与引擎通信。离线模式全程在本机处理，模型已随包提供。自行指定的 UmiOCR 需启用 HTTP 服务。退出工作台后，UmiOCR 可能留在系统托盘供再次使用。
+
+使用云端识别时，在「设置 → 云端服务」填写自建服务地址或 TextIn 凭据，保存后切换到「云端模式」。详见 [云端识别部署与配置](#云端识别部署与配置)。
+
+<details>
+<summary>Windows 离线识别与迁移说明</summary>
+
+本地识别设置的 UmiOCR 路径可以留空。旧路径失效时，软件会自动查找随包引擎。软件先保存配置再检查引擎，检查最多约 40 秒，期间可以关闭设置窗口。引擎退出、端口占用或文件缺失时，日志位于数据目录中的 `workbench.log` 和 `umi-startup.log`。
+
+便携包分别加载工作台和 UmiOCR 的运行库。发布时重新生成引擎配置。随数据目录迁移到另一台电脑后，旧电脑加密的云端密钥需重新填写。
+
+</details>
 
 ## 工作流程
 
@@ -60,7 +80,6 @@ Apple 芯片便携包解压后包含 `.app`，内置 ARM64 运行库、RapidOCR 
    ```
 
    最后一条命令应返回 OCR 选项的 JSON。启动失败时，可用 `docker logs umi-ocr` 查看日志。上游构建步骤及兼容性说明见 [Umi-OCR 官方 Docker 文档](https://github.com/hiroi-sora/Umi-OCR_runtime_linux/blob/main/README-docker.md)。
-
 2. 将 OCR 域名解析到云服务器，为域名配置有效的 TLS 证书。下面以同一台服务器上的 Nginx 为例，使用 HTTPS 和 Bearer Token，仅代理工作台识别与检查所需的两个地址。替换域名、证书路径和 `REPLACE_WITH_YOUR_TOKEN`。可用 `openssl rand -hex 32` 生成随机 Token。
 
    ```nginx
@@ -83,7 +102,6 @@ Apple 芯片便携包解压后包含 `.app`，内置 ARM64 运行库、RapidOCR 
    ```
 
    用 `sudo nginx -t` 检查并重载配置。在云服务器安全组和系统防火墙中允许工作台访问 `443/tcp`，保持 `1224/tcp` 仅在服务器本机可访问。检查 HTTPS 地址 `/api/ocr/get_options` 时，未携带 Token 应返回 `401`，携带正确的 `Authorization: Bearer <Token>` 应返回选项 JSON。配置指令见 [Nginx 代理模块文档](https://nginx.org/en/docs/http/ngx_http_proxy_module.html)。
-
 3. 打开工作台「设置 → 云端服务 → 自有云端服务器」。填写 `https://ocr.example.com`，在 Bearer Token 栏填写 Token 本身，点击「保存并检查云端配置」。连接成功后切到「云端模式」，用一张测试图片确认能完成识别。
 
    工作台使用 `GET /api/ocr/get_options` 检查连接，使用 `POST /api/ocr` 提交 Base64 图片。已有路径前缀的代理也可填写完整识别地址，如 `https://ocr.example.com/gateway/api/ocr`，同时需代理同一前缀下的 `/gateway/api/ocr/get_options`。接口格式见 [Umi-OCR 官方 HTTP 手册](https://github.com/hiroi-sora/Umi-OCR/blob/main/docs/http/README.md)和[图片 OCR 文档](https://github.com/hiroi-sora/Umi-OCR/blob/main/docs/http/api_ocr.md)。
@@ -118,6 +136,8 @@ Windows 版升级时，退出旧版后可把已有的 `data/` 复制到新版 EX
 本地规则使用全半角归一化、发票号码/日期/金额、公司名称/税号提取、相对位置分区及商品表格解析。规则无法保证覆盖所有票种；OCR 字符置信度不是字段准确率，未知字段留空并提示核对，不填入虚构信息。
 
 ## 开发与构建
+
+源码提交范围、机密保护和提交检查见 [仓库提交说明](REPOSITORY.md)。
 
 首次安装开发环境需要 Python 3.12、Node 22 和网络。
 
@@ -159,6 +179,11 @@ Windows 便携包有独立回归测试。测试将 EXE 和依赖复制到中文�
 - `launcher.py` 桌面启动器
 - `tests/` 自动测试
 - `scripts/` 安装、构建和离线验证
+- `docs/screenshots/` README 功能截图
+
+## 使用授权
+
+工作台自有部分如需商用，须事先取得像素无限工作室授权。第三方组件适用各自的许可。TextIn 额度和自建服务器费用按对应服务方规则结算。
 
 ## 开源鸣谢
 

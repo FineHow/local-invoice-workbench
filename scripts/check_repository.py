@@ -10,6 +10,9 @@ PUBLIC_IMAGES = {
     'frontend/public/workbench-logo.png': b'\x89PNG\r\n\x1a\n',
     'frontend/public/studio-logo.png': b'\x89PNG\r\n\x1a\n',
     'frontend/public/wechat.jpg': b'\xff\xd8\xff',
+    'docs/screenshots/batch-ledger.png': b'\x89PNG\r\n\x1a\n',
+    'docs/screenshots/invoice-review.png': b'\x89PNG\r\n\x1a\n',
+    'docs/screenshots/export-options.png': b'\x89PNG\r\n\x1a\n',
 }
 SOURCE_DIRS = {'backend', 'frontend', 'scripts', 'tests', 'docs', 'licenses', '.githooks', '.github'}
 ROOT_FILES = {'.gitignore', '.gitattributes', 'README.md', 'REPOSITORY.md',

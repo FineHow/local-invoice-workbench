@@ -70,6 +70,9 @@ webview/
 *.png
 !/frontend/public/workbench-logo.png
 !/frontend/public/studio-logo.png
+!/docs/screenshots/batch-ledger.png
+!/docs/screenshots/invoice-review.png
+!/docs/screenshots/export-options.png
 *.jpg
 !/frontend/public/wechat.jpg
 *.jpeg

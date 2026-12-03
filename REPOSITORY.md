@@ -10,7 +10,7 @@
 | `launcher.py`、`启动工作台.cmd` | 是 | 桌面启动 |
 | `scripts/`、`tests/`、`.githooks/`、`.github/` | 是 | 安装、构建、验证与提交检查 |
 | `requirements*.txt/json`、`frontend/package-lock.json` | 是 | 固定依赖 |
-| 使用文档、`licenses/`、忽略规则 | 是 | 交付说明与第三方声明 |
+| 使用文档、README 演示截图、`licenses/`、忽略规则 | 是 | 交付说明与第三方声明 |
 | UmiOCR 上游源码及安装包 | 否 | 单独准备的外部组件 |
 | `.env*`、私钥、`settings.json`、数据库、日志、真实发票 | 否 | 本机配置与个人数据 |
 | `.venv/`、`node_modules/`、`runtime/`、`build-assets/` | 否 | 可重新准备的开发环境与运行库 |

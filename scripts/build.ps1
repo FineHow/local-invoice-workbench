@@ -4,6 +4,11 @@ $projectDir = Split-Path $PSScriptRoot -Parent
 Set-Location $projectDir
 if (!$UmiPath) { $UmiPath = Join-Path $projectDir 'runtime\Umi-OCR' }
 if (!(Test-Path (Join-Path $UmiPath 'Umi-OCR.exe'))) { throw '请通过 -UmiPath 指定完整 UmiOCR 稳定版目录' }
+$portableDir = Join-Path $OutputDir 'SmartInvoiceWorkbench'
+if (![IO.Path]::IsPathRooted($portableDir)) { $portableDir = Join-Path $projectDir $portableDir }
+if (Test-Path -LiteralPath (Join-Path $portableDir 'data')) {
+  throw '目标目录已有台账数据。请通过 -OutputDir 指定新的发布目录。'
+}
 Push-Location frontend
 try {
   npm.cmd run build
@@ -11,8 +16,6 @@ try {
 } finally { Pop-Location }
 & .venv\Scripts\python.exe -m PyInstaller --noconfirm --onedir --windowed --name SmartInvoiceWorkbench --icon 'frontend/public/workbench-logo.png' --distpath $OutputDir --workpath build --add-data 'frontend/dist;frontend/dist' --collect-all webview --collect-all pythonnet --hidden-import uvicorn.logging --hidden-import uvicorn.loops.auto --hidden-import uvicorn.protocols.http.auto --hidden-import uvicorn.protocols.websockets.auto --hidden-import uvicorn.lifespan.on --exclude-module numpy --exclude-module onnxruntime --exclude-module pymupdf4llm --exclude-module pymupdf_layout --exclude-module pytest launcher.py
 if ($LASTEXITCODE -ne 0) { throw '桌面打包失败' }
-$portableDir = Join-Path $OutputDir 'SmartInvoiceWorkbench'
-if (![IO.Path]::IsPathRooted($portableDir)) { $portableDir = Join-Path $projectDir $portableDir }
 $runtimeDir = Join-Path $portableDir 'runtime'
 New-Item -ItemType Directory -Path $runtimeDir -Force | Out-Null
 if (!(Test-Path (Join-Path $projectDir 'runtime\unrar\UnRAR.exe'))) { throw 'Missing bundled UnRAR. Run scripts/prepare_assets.py first.' }

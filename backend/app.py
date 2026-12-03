@@ -3,6 +3,7 @@ import io
 import json
 import logging
 import shutil
+import subprocess
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -154,6 +155,20 @@ def settings():
 def system_info():
     from .system_info import info
     return info()
+
+
+@app.post('/api/system/open-data-directory')
+def open_data_directory(request: Request):
+    from .system_info import open_data_directory as open_folder
+    content_type = request.headers.get('content-type', '').partition(';')[0].strip().lower()
+    if content_type != 'application/json':
+        raise HTTPException(415, '请从工作台打开数据文件夹')
+    try:
+        open_folder()
+    except (OSError, subprocess.SubprocessError) as exc:
+        log.warning('Cannot open the data directory', exc_info=True)
+        raise HTTPException(500, '无法打开文件夹，请复制路径后在文件管理器中打开。') from exc
+    return {'ok': True}
 
 
 @app.put('/api/settings')

@@ -21,6 +21,24 @@ from backend.parser import parse_invoice
 client = TestClient(app)
 
 
+def test_open_data_directory_uses_only_configured_folder(monkeypatch):
+    from backend import system_info
+
+    launches = []
+    if os.name == 'nt':
+        monkeypatch.setattr(system_info.os, 'startfile', lambda path: launches.append(path))
+    else:
+        monkeypatch.setattr(system_info.subprocess, 'run', lambda args, **kwargs: launches.append(args[-1]))
+
+    endpoint = '/api/system/open-data-directory'
+    assert client.post(endpoint).status_code == 415
+    assert client.post(endpoint, json={}, headers={'Origin': 'https://example.com'}).status_code == 403
+    assert launches == []
+    assert client.get('/api/system').json()['dataDir'] == str(storage.DATA)
+    assert client.post(endpoint, json={'path': 'unused-path'}).json() == {'ok': True}
+    assert launches == [str(storage.DATA)]
+
+
 def png():
     out = io.BytesIO()
     Image.new('RGB', (500, 300), 'white').save(out, format='PNG')

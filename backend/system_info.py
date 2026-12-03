@@ -7,6 +7,16 @@ import sys
 from .storage import DATA
 
 
+def open_data_directory():
+    if not DATA.is_dir():
+        raise FileNotFoundError(DATA)
+    if os.name == 'nt':
+        os.startfile(str(DATA))
+    else:
+        opener = '/usr/bin/open' if sys.platform == 'darwin' else 'xdg-open'
+        subprocess.run([opener, str(DATA)], check=True, timeout=5)
+
+
 def memory_gb():
     try:
         if os.name == 'nt':
@@ -32,6 +42,7 @@ def info():
     memory = memory_gb()
     return dict(platform=sys.platform, system=platform.system(), version=platform.release(), architecture=platform.machine(),
         cpuThreads=os.cpu_count(), memoryGB=memory, freeDiskGB=round(shutil.disk_usage(DATA).free/1024**3,1),
+        dataDir=str(DATA),
         localBackend='rapid' if sys.platform == 'darwin' else 'umi', rarAvailable=bool(decoder),
         credentialStore='macOS 钥匙串' if sys.platform == 'darwin' else 'Windows DPAPI 当前用户加密',
         recommendations={'offline':'建议 64 位四核 CPU、8GB 内存起步，16GB 更适合批量 PDF；无需独立显卡。Mac 使用 Apple M1 或更新芯片，macOS 13 或更新版本。',

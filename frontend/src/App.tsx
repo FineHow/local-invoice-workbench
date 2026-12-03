@@ -143,6 +143,7 @@ export default function App() {
     </main>
     <footer className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-slate-200 bg-white px-4 py-4 text-xs text-slate-500">
       <span>票据识别工作台 · 个人使用永久免费</span>
+      <button type="button" onClick={() => setSettingsTab('system')} className="font-medium text-blue-700 hover:underline">本地数据位置</button>
       <button type="button" onClick={() => setSettingsTab('about')} className="font-medium text-blue-700 hover:underline">软件开发说明</button>
     </footer>
     {detail && <InvoiceDetailModal key={detail.id} invoice={detail} reviewProgress={review ? {current: review.index + 1, total: review.ids.length} : undefined}

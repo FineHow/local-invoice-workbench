@@ -1,5 +1,5 @@
 import React, {useState, useEffect, useRef} from 'react';
-import {X, Settings, Loader2, Cloud, Cpu, Monitor, Info, ExternalLink} from 'lucide-react';
+import {X, Settings, Loader2, Cloud, Cpu, Monitor, Info, ExternalLink, FolderOpen, Copy} from 'lucide-react';
 import {api} from '../services/invoiceService';
 import {AboutWorkbench} from './AboutWorkbench';
 
@@ -13,6 +13,7 @@ interface Config {
 }
 interface SystemInfo {
   system: string; architecture: string; cpuThreads: number; memoryGB: number|null; freeDiskGB: number;
+  dataDir: string;
   credentialStore: string; rarAvailable: boolean; memoryNote: string; localBackend: 'umi'|'rapid';
   recommendations: {offline:string; cloud:string; storage:string};
 }
@@ -38,13 +39,35 @@ export function SettingsModal({onClose, initialTab}: Props) {
   const busy = phase !== null;
   const checkRequest = useRef<AbortController|null>(null);
   const [dirty,setDirty] = useState(false);
+  const [openingDataDirectory, setOpeningDataDirectory] = useState(false);
+  const [dataDirectoryNotice, setDataDirectoryNotice] = useState('');
   useEffect(() => {
     let active = true;
-    Promise.all([api<Config>('/api/settings',{},15000),api<SystemInfo>('/api/system',{},15000)]).then(([settings,info]) => {
-      if (active) {setConfig(settings);setSystem(info);}
-    }).catch(e => {if (active) setMessage(e.message);});
+    const showError = (error: Error) => {if (active) setMessage(error.message);};
+    api<Config>('/api/settings', {}, 15000).then(settings => {if (active) setConfig(settings);}).catch(showError);
+    api<SystemInfo>('/api/system', {}, 15000).then(info => {if (active) setSystem(info);}).catch(showError);
     return () => {active=false;checkRequest.current?.abort();};
   },[]);
+  const openDataDirectory = async () => {
+    setOpeningDataDirectory(true);
+    setDataDirectoryNotice('');
+    try {
+      await api('/api/system/open-data-directory', {method: 'POST'}, 10000);
+      setDataDirectoryNotice('已打开本地数据文件夹。');
+    } catch (error) {
+      setDataDirectoryNotice((error as Error).message);
+    } finally {
+      setOpeningDataDirectory(false);
+    }
+  };
+  const copyDataDirectory = async (path: string) => {
+    try {
+      await navigator.clipboard.writeText(path);
+      setDataDirectoryNotice('已复制数据路径。');
+    } catch {
+      setDataDirectoryNotice('请选中上方路径后手动复制。');
+    }
+  };
   const update = (key: keyof Config,value: unknown) => {setMessage('');setDirty(true);setConfig(prev => prev && ({...prev,[key]:value}));};
   const save = async (check?: 'local'|'online') => {
     if (!config) return;
@@ -83,7 +106,7 @@ export function SettingsModal({onClose, initialTab}: Props) {
           <ReferenceLink href="https://www.textin.com/">TextIn 官网</ReferenceLink>
           <ReferenceLink href="https://docs.textin.com/api-reference/endpoint/xparse/v1/parse-sync">TextIn xParse 文档</ReferenceLink>
         </div>}
-        {config && system ? <>
+        {tab!=='system' && (config && system ? <>
         {tab==='cloud' && <fieldset disabled={busy} className="space-y-4">
           <p className="text-xs text-slate-500">用户可配置自己的服务器或 API，设置保存在这台电脑，切换到云端模式后使用。</p>
           <div className="grid grid-cols-2 gap-3">
@@ -115,11 +138,28 @@ export function SettingsModal({onClose, initialTab}: Props) {
           <p className="text-xs text-slate-500">{system.recommendations.offline}</p>
           <button onClick={()=>void save('local')} className="px-4 py-2.5 bg-emerald-50 text-emerald-800 border rounded-lg">保存并检查本地引擎</button>
         </fieldset>}
-        {tab==='system' && <div className="space-y-4">
+        </> : <p>正在读取识别设置…</p>)}
+        {tab==='system' && (system ? <div className="space-y-4">
+          <div className="space-y-2.5 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+            <h3 className="flex items-center gap-2 font-semibold text-blue-950"><FolderOpen size={17} aria-hidden="true"/>台账数据目录</h3>
+            <p className="text-xs text-slate-600">台账数据库、票据预览图和软件设置保存在此文件夹。</p>
+            <p className="select-text break-all rounded-md border border-blue-100 bg-white px-3 py-2 font-mono text-xs text-slate-800">{system.dataDir}</p>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={openingDataDirectory} onClick={() => void openDataDirectory()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60">
+                <FolderOpen size={14} aria-hidden="true"/>{openingDataDirectory ? '正在打开…' : '打开文件夹'}
+              </button>
+              <button type="button" onClick={() => void copyDataDirectory(system.dataDir)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-medium text-blue-700 hover:bg-blue-50">
+                <Copy size={14} aria-hidden="true"/>复制路径
+              </button>
+            </div>
+            {dataDirectoryNotice && <p role="status" className="text-xs text-slate-700">{dataDirectoryNotice}</p>}
+          </div>
           <dl className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4 text-xs"><dt>系统</dt><dd>{system.system} / {system.architecture}</dd><dt>CPU 逻辑线程</dt><dd>{system.cpuThreads}</dd><dt>内存</dt><dd>{system.memoryGB??'未能读取'} GB</dd><dt>可用磁盘</dt><dd>{system.freeDiskGB} GB</dd><dt>RAR 解码器</dt><dd>{system.rarAvailable?'内置 UnRAR 已就绪':'未找到，请重新解压完整软件包'}</dd></dl>
           <div className="space-y-3 text-xs leading-relaxed"><p><strong>离线识别：</strong>{system.recommendations.offline}</p><p><strong>云端识别：</strong>{system.recommendations.cloud}</p><p><strong>磁盘：</strong>{system.recommendations.storage}</p><p className="text-slate-500">{system.memoryNote}</p><p className="text-slate-500">本地 OCR 使用 CPU，无需独立显卡或 NVIDIA CUDA。Windows Paddle 引擎如出现 CPU 指令集不兼容，应换用兼容的 UmiOCR Rapid 版本。</p></div>
-        </div>}
-        </> : <p>正在读取设置和本机配置…</p>}{message && <p role="status" className="p-3 bg-slate-100 rounded-lg whitespace-pre-wrap text-xs">{message}</p>}
+        </div> : <p>正在读取电脑配置…</p>)}
+        {message && <p role="status" className="p-3 bg-slate-100 rounded-lg whitespace-pre-wrap text-xs">{message}</p>}
       </>}</div>
       <footer className="p-4 border-t flex justify-end gap-3"><button disabled={phase==='saving'} onClick={onClose} className="px-4 py-2 border rounded-lg">关闭</button>{(tab==='local' || tab==='cloud') && <button disabled={busy||!config} onClick={()=>void save()} className="px-4 py-2 rounded-lg text-white bg-blue-600 disabled:opacity-50 inline-flex items-center gap-2">{busy&&<Loader2 size={14} className="animate-spin"/>}{phase==='saving'?'正在保存…':phase==='checking'?'正在检查引擎…':'保存设置'}</button>}</footer>
     </section>

@@ -29,8 +29,11 @@ def main():
     except OSError:
         import json
         with urllib.request.urlopen(url+'/api/health', timeout=3) as response:
-            if json.load(response).get('app') != 'smart-invoice-workbench':
+            running = json.load(response)
+            if running.get('app') != 'smart-invoice-workbench':
                 raise RuntimeError(f'端口 {args.port} 被其他软件占用，请使用 --port 指定其他端口')
+            if Path(running.get('dataDir', '')).resolve() != DATA:
+                raise RuntimeError('当前端口已打开另一个目录下的票据工作台。请退出旧版后再打开，或用 --port 指定其他端口。')
         webbrowser.open(url)
         return
     import uvicorn

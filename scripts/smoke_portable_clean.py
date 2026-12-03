@@ -43,7 +43,8 @@ def main():
     (engine_data / '.pre_settings').unlink(missing_ok=True)
     profile = base / '全新用户/Local'
     profile.mkdir(parents=True)
-    data = profile / 'SmartInvoiceWorkbench'
+    data = moved / 'data'
+    assert not data.exists(), 'Portable release must not ship with a data directory'
     web_port, ocr_port = unused_port(), unused_port()
     while web_port == ocr_port:
         ocr_port = unused_port()
@@ -96,6 +97,11 @@ def main():
         with httpx.Client(base_url=url, timeout=55, trust_env=False) as c:
             health = c.get('/api/health').json()
             assert Path(health['dataDir']) == data, health
+            assert Path(c.get('/api/system').json()['dataDir']) == data
+            assert c.post('/api/system/open-data-directory').status_code == 415
+            assert c.get('/api/records').json() == []
+            assert c.get('/api/jobs').json() == []
+            assert not (profile / 'SmartInvoiceWorkbench').exists(), 'Windows profile must not receive workbench data'
             assert c.get('/api/settings').json()['localExe'] == ''
             saved = c.put('/api/settings', json={'localUrl': ocr_url,
                 'localExe': 'Z:/old-computer/Umi-OCR.exe', 'autoStart': True})

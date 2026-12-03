@@ -14,11 +14,14 @@ from urllib.parse import urlsplit
 ROOT = Path(sys.executable).parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parents[1]
 RESOURCES = Path(getattr(sys, '_MEIPASS', ROOT))
 DEFAULT_DATA = (Path.home() / 'Library/Application Support/SmartInvoiceWorkbench' if sys.platform == 'darwin'
-                else Path(os.environ.get('LOCALAPPDATA', Path.home())) / 'SmartInvoiceWorkbench')
-DATA = Path(os.environ.get('INVOICE_DATA_DIR', DEFAULT_DATA))
-DATA.mkdir(parents=True, exist_ok=True)
-(DATA / 'images').mkdir(exist_ok=True)
-(DATA / 'jobs').mkdir(exist_ok=True)
+                else ROOT / 'data')
+DATA = Path(os.environ.get('INVOICE_DATA_DIR', DEFAULT_DATA)).resolve()
+try:
+    DATA.mkdir(parents=True, exist_ok=True)
+    (DATA / 'images').mkdir(exist_ok=True)
+    (DATA / 'jobs').mkdir(exist_ok=True)
+except PermissionError as exc:
+    raise PermissionError(f'无法写入台账目录 {DATA}。请将整个软件文件夹解压或移动到可写入的位置。') from exc
 LOCK = threading.RLock()
 
 

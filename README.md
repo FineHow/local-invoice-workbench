@@ -100,7 +100,9 @@ Apple 芯片便携包解压后包含 `.app`，内置 ARM64 运行库、RapidOCR 
 
 ## 数据位置与边界
 
-默认数据目录为 `%LOCALAPPDATA%/SmartInvoiceWorkbench/`：
+Windows 便携版默认把数据保存在 `SmartInvoiceWorkbench.exe` 同级的 `data/` 文件夹，首次启动时创建。Windows 源码运行时使用项目根目录的 `data/`。Mac 版使用 `~/Library/Application Support/SmartInvoiceWorkbench/`。
+
+点击首页底部的「本地数据位置」，或进入「设置 → 电脑配置」，即可查看实际路径、打开文件夹或复制路径。
 
 - `workbench.sqlite3`：台账与批次信息。
 - `images/`：每页预览图，支持重新识别。
@@ -108,6 +110,8 @@ Apple 芯片便携包解压后包含 `.app`，内置 ARM64 运行库、RapidOCR 
 - `workbench.log`：启动与运行日志。
 
 台账不依赖浏览器缓存。删除记录也会删除其预览图；清空前请按需导出。发票原文和预览图在本机以普通文件保存。可通过环境变量 `INVOICE_DATA_DIR` 为测试或独立数据集指定目录；不要将不同 Windows 用户的加密配置混用。
+
+Windows 版升级时，退出旧版后可把已有的 `data/` 复制到新版 EXE 同级。如果从使用 `%LOCALAPPDATA%/SmartInvoiceWorkbench/` 的旧版升级，可把旧数据目录复制到新版 EXE 同级并命名为 `data`。新版便携包首次解压没有台账，发布时请使用全新的打包目录。
 
 文件限制：单文件 100MB、单批次上传 200MB、解包累计 500MB、1000 个压缩条目、4 层压缩嵌套、500 页。加密 PDF/压缩包先自行解密。支持 PNG/JPG/JPEG/WEBP/BMP/TIF/TIFF/PDF/ZIP/RAR，不支持 OFD、HEIC、分卷和加密 RAR。每页按一张票据处理；一页多票请先裁分后导入。
 

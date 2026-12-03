@@ -1,0 +1,9 @@
+fastapi==0.156.4
+uvicorn==0.54.0
+python-multipart==0.0.32
+httpx==0.28.1
+PyMuPDF==1.26.7
+pillow==13.0.0
+openpyxl==3.1.5
+rarfile==4.5
+pywebview==6.2.1
